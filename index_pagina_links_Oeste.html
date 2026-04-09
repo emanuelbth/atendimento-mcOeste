@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central de Atendimento — Betha Sistemas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F0F4FA; min-height: 100vh; }
+
+    .topbar { background: #0A2D6E; padding: 0 2rem; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-name { color: #fff; font-size: 15px; font-weight: 700; }
+    .topbar-badge { background: #1A56C4; color: #B8D0FF; font-size: 11px; font-weight: 600; padding: 3px 12px; border-radius: 20px; }
+
+    .hero { background: #0A2D6E; padding: 2.5rem 2rem 4rem; text-align: center; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; top: -50px; right: -60px; width: 240px; height: 240px; background: rgba(26,86,196,0.2); border-radius: 50%; }
+    .hero::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 36px; background: #F0F4FA; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+    .hero-eyebrow { display: inline-block; background: rgba(255,255,255,0.12); color: #A8C8FF; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 4px 14px; border-radius: 20px; margin-bottom: .75rem; position: relative; z-index: 1; }
+    .hero-title { color: #fff; font-size: 28px; font-weight: 700; line-height: 1.2; margin-bottom: .4rem; position: relative; z-index: 1; }
+    .hero-title span { color: #5BA4FF; }
+    .hero-sub { color: #8EB4E8; font-size: 13px; position: relative; z-index: 1; }
+
+    .content { max-width: 600px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+
+    .filter-card { background: #fff; border: 1px solid #D8E2F5; border-radius: 14px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .filter-title { font-size: 11px; font-weight: 600; color: #6B82AD; text-transform: uppercase; letter-spacing: .8px; margin-bottom: .75rem; }
+
+    .mun-search { width: 100%; padding: 9px 12px; border: 1px solid #D0DAF0; border-radius: 8px; font-size: 14px; color: #0A2D6E; font-family: inherit; outline: none; margin-bottom: .6rem; transition: border-color .15s; }
+    .mun-search:focus { border-color: #1A56C4; box-shadow: 0 0 0 3px rgba(26,86,196,.1); }
+
+    .mun-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 6px; max-height: 220px; overflow-y: auto; padding-right: 2px; }
+    .mun-list::-webkit-scrollbar { width: 4px; }
+    .mun-list::-webkit-scrollbar-track { background: #F0F4FA; border-radius: 4px; }
+    .mun-list::-webkit-scrollbar-thumb { background: #C2D4F5; border-radius: 4px; }
+
+    .mun-btn { background: #F4F7FD; border: 1.5px solid transparent; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 500; color: #2B4A8A; cursor: pointer; text-align: left; transition: all .15s; font-family: inherit; }
+    .mun-btn:hover { background: #EAF0FC; border-color: #1A56C4; }
+    .mun-btn.active { background: #1A56C4; border-color: #1A56C4; color: #fff; }
+
+    /* ── Grupos de filtro ── */
+    .group { margin-bottom: 1rem; }
+    .group:last-child { margin-bottom: 0; }
+    .group-label { font-size: 10px; font-weight: 700; color: #A0B4D8; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; padding-left: 2px; }
+    .filter-btns { display: flex; flex-direction: column; gap: 5px; }
+
+    .filter-btn { display: flex; align-items: center; gap: 10px; background: #F4F7FD; border: 1.5px solid transparent; border-radius: 9px; padding: 9px 12px; font-size: 13px; font-weight: 500; color: #2B4A8A; cursor: pointer; text-align: left; transition: all .15s; font-family: inherit; width: 100%; }
+    .filter-btn:hover { background: #EAF0FC; border-color: #1A56C4; }
+    .filter-btn.active { background: #EAF0FC; border-color: #1A56C4; color: #0A2D6E; }
+    .filter-btn .f-id { font-size: 10px; font-weight: 600; background: #DEEBFF; color: #1A56C4; padding: 2px 7px; border-radius: 5px; flex-shrink: 0; min-width: 52px; text-align: center; }
+    .filter-btn.active .f-id { background: #1A56C4; color: #fff; }
+    .filter-btn .f-name { flex: 1; }
+    .filter-btn .f-sub { font-size: 10px; color: #A0B4D8; margin-top: 1px; }
+    .filter-btn .f-check { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #C2D4F5; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+    .filter-btn.active .f-check { background: #1A56C4; border-color: #1A56C4; }
+    .filter-btn.active .f-check::after { content: ''; display: block; width: 5px; height: 5px; background: #fff; border-radius: 50%; }
+
+    /* ── Action ── */
+    .action-area { background: #fff; border: 1px solid #D8E2F5; border-radius: 14px; padding: 1.25rem; }
+    .selected-info { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; min-height: 30px; align-items: center; }
+    .info-chip { display: inline-flex; align-items: center; gap: 5px; background: #EAF0FC; border: 1px solid #C2D4F5; border-radius: 20px; padding: 4px 10px; font-size: 12px; color: #1A56C4; font-weight: 500; }
+    .info-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
+    .placeholder-msg { font-size: 13px; color: #A0B4D8; }
+
+    .open-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #1A56C4; color: #fff; border: none; border-radius: 10px; padding: 13px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background .15s; text-decoration: none; }
+    .open-btn:hover { background: #1448A8; }
+    .open-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .open-btn.disabled { background: #C2D4F5; color: #8EB4E8; cursor: not-allowed; pointer-events: none; }
+
+    /* ── Divider / quick cards ── */
+    .divider-row { display: flex; align-items: center; gap: 8px; margin: 1.75rem 0 1rem; }
+    .divider-line { flex: 1; height: 1px; background: #D0DAF0; }
+    .divider-label { font-size: 11px; font-weight: 600; color: #6B82AD; text-transform: uppercase; letter-spacing: .8px; white-space: nowrap; }
+
+    .quick-cards { display: flex; flex-direction: column; gap: 10px; }
+    .qcard { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #D8E2F5; border-radius: 12px; padding: .875rem 1rem; text-decoration: none; color: inherit; transition: border-color .15s, transform .1s; }
+    .qcard:hover { border-color: #1A56C4; transform: translateY(-1px); }
+    .qcard-icon { width: 42px; height: 42px; border-radius: 10px; background: #EAF0FC; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .qcard-icon svg { width: 18px; height: 18px; }
+    .qcard-body { flex: 1; }
+    .qcard-title { font-size: 14px; font-weight: 600; color: #0A2D6E; }
+    .qcard-desc { font-size: 11px; color: #7A90B8; margin-top: 2px; }
+    .qcard-arrow { font-size: 16px; color: #A0B4D8; transition: color .15s; }
+    .qcard:hover .qcard-arrow { color: #1A56C4; }
+
+    .footer { text-align: center; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid #D8E2F5; }
+    .footer-inner { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px; }
+    .footer-inner svg { width: 20px; height: 20px; }
+    .footer-name { font-size: 13px; font-weight: 700; color: #0A2D6E; }
+    .footer-sub { font-size: 11px; color: #A0B4D8; }
+
+    @media (max-width: 480px) {
+      .hero-title { font-size: 22px; }
+      .topbar { padding: 0 1rem; }
+      .mun-list { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <svg width="30" height="30" viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="8" fill="#1A56C4"/>
+        <path d="M20 8L32 16L32 28L20 36L8 28L8 16Z" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M14 22L18 26L26 17" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="topbar-name">Betha Sistemas</span>
+    </div>
+    <span class="topbar-badge">Atendimento</span>
+  </div>
+
+  <div class="hero">
+    <span class="hero-eyebrow">Médias Contas &middot; Região Oeste</span>
+    <h1 class="hero-title">Central de <span>Atendimento</span></h1>
+    <p class="hero-sub">Selecione o filtro e o município para abrir no Jira</p>
+  </div>
+
+  <div class="content">
+
+    <div class="divider-row" style="margin-top:0">
+      <div class="divider-line"></div>
+      <span class="divider-label">Dashboards fixos</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="quick-cards">
+      <a class="qcard" href="https://atendimento.betha.com.br/secure/Dashboard.jspa?selectPageId=151515" target="_blank" rel="noopener noreferrer">
+        <div class="qcard-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M9 6h11M9 12h11M9 18h11" stroke="#1A56C4" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="4" cy="6" r="1.5" fill="#1A56C4"/>
+            <circle cx="4" cy="12" r="1.5" fill="#1A56C4"/>
+            <circle cx="4" cy="18" r="1.5" fill="#1A56C4"/>
+          </svg>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-title">Fila de Serviços</div>
+          <div class="qcard-desc">MC | Região Oeste</div>
+        </div>
+        <span class="qcard-arrow">&#8594;</span>
+      </a>
+      <a class="qcard" href="https://atendimento.betha.com.br/secure/Dashboard.jspa?selectPageId=151520" target="_blank" rel="noopener noreferrer">
+        <div class="qcard-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" fill="#1A56C4"/><path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7" stroke="#1A56C4" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-title">Suporte Pessoal</div>
+          <div class="qcard-desc">MC | Região Oeste</div>
+        </div>
+        <span class="qcard-arrow">&#8594;</span>
+      </a>
+      <a class="qcard" href="https://atendimento.betha.com.br/secure/Dashboard.jspa?selectPageId=151521" target="_blank" rel="noopener noreferrer">
+        <div class="qcard-icon">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="2" fill="#1A56C4"/><rect x="14" y="3" width="7" height="7" rx="2" fill="#1A56C4" opacity=".5"/><rect x="3" y="14" width="7" height="7" rx="2" fill="#1A56C4" opacity=".5"/><rect x="14" y="14" width="7" height="7" rx="2" fill="#1A56C4" opacity=".3"/></svg>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-title">Suporte Arrecadação</div>
+          <div class="qcard-desc">MC | Região Oeste</div>
+        </div>
+        <span class="qcard-arrow">&#8594;</span>
+      </a>
+      <a class="qcard" href="https://atendimento.betha.com.br/secure/Dashboard.jspa?selectPageId=151522" target="_blank" rel="noopener noreferrer">
+        <div class="qcard-icon">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="#1A56C4" stroke-width="2" fill="none"/><path d="M7 8h10M7 12h7M7 16h5" stroke="#1A56C4" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-title">Suporte Contábil</div>
+          <div class="qcard-desc">MC | Região Oeste</div>
+        </div>
+        <span class="qcard-arrow">&#8594;</span>
+      </a>
+      <a class="qcard" href="https://atendimento.betha.com.br/secure/Dashboard.jspa?selectPageId=151523" target="_blank" rel="noopener noreferrer">
+        <div class="qcard-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M9 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-5-6H9z" stroke="#1A56C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 2v5a1 1 0 001 1h4" stroke="#1A56C4" stroke-width="2" stroke-linecap="round"/><path d="M8 13h8M8 17h5" stroke="#1A56C4" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="qcard-body">
+          <div class="qcard-title">Suporte Contratos</div>
+          <div class="qcard-desc">MC | Região Oeste</div>
+        </div>
+        <span class="qcard-arrow">&#8594;</span>
+      </a>
+    </div>
+
+    <div class="divider-row">
+      <div class="divider-line"></div>
+      <span class="divider-label">Filtro por município</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="filter-card">
+      <div class="filter-title">1. Selecione o município</div>
+      <input class="mun-search" type="text" id="munSearch" placeholder="Buscar município...">
+      <div class="mun-list" id="munList"></div>
+    </div>
+
+    <div class="filter-card">
+      <div class="filter-title">2. Selecione o filtro</div>
+      <div id="filterGroups"></div>
+    </div>
+
+    <div class="action-area">
+      <div class="selected-info" id="selectedInfo">
+        <span class="placeholder-msg">Selecione município e filtro para gerar o link</span>
+      </div>
+      <a href="#" id="openBtn" class="open-btn disabled" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <path d="M15 3h6v6M10 14L21 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Abrir no Jira
+      </a>
+    </div>
+
+    <div class="footer">
+      <div class="footer-inner">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="8" fill="#0A2D6E"/>
+          <path d="M20 8L32 16L32 28L20 36L8 28L8 16Z" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M14 22L18 26L26 17" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="footer-name">Betha Sistemas</span>
+      </div>
+      <p class="footer-sub">Tudo que a sua cidade pode se tornar</p>
+    </div>
+
+  </div>
+
+  <script>
+    const municipios = [
+      "Água Doce","Águas de Chapecó","Capinzal","Celso Ramos","Descanso",
+      "Dionísio Cerqueira","Herval d'Oeste","Ibiam","Maravilha","Mondaí",
+      "Monte Carlo","Palmitos","Passos Maia","Piratuba","Santa Cecília",
+      "São Lourenço do Oeste","São Miguel do Oeste","Vargem","Vargem Bonita"
+    ];
+
+    const JQL_BASE =
+      '"Portfólio de Atendimento" = "Portfólio Médias Contas"' +
+      ' AND resolution = Unresolved' +
+      ' AND project != "Sucesso do Cliente"' +
+      ' AND Município in ("Água Doce","Águas de Chapecó",Capinzal,"Celso Ramos",Descanso,"Dionísio Cerqueira","Herval d\'Oeste",Ibiam,Maravilha,Mondaí,"Monte Carlo",Palmitos,"Passos Maia",Piratuba,"Santa Cecília","São Lourenço do Oeste","São Miguel do Oeste",Vargem,"Vargem Bonita")' +
+      ' AND "Equipe responsável" in (Implantação,Migração,Parceiros,"Portfólio Médias Contas","Portfólio Sul",Serviço,Suporte)' +
+      ' and Município = ';
+
+    // Grupos de filtros — { grupo, itens: [{ id, nome, sub }] }
+    const grupos = [
+      {
+        grupo: 'Serviço',
+        itens: [
+          { id: '172749', nome: 'Serviço', sub: 'Região Oeste' }
+        ]
+      },
+      {
+        grupo: 'Arrecadação',
+        itens: [
+          { id: '172782', nome: 'Suporte Arrecadação', sub: 'Região Oeste' }
+        ]
+      },
+      {
+        grupo: 'Contábil',
+        itens: [
+          { id: '172785', nome: 'Suporte Contábil', sub: 'Região Oeste' }
+        ]
+      },
+      {
+        grupo: 'Contratos',
+        itens: [
+          { id: '172788', nome: 'Suporte Contratos', sub: 'Região Oeste' }
+        ]
+      },
+      {
+        grupo: 'Pessoal',
+        itens: [
+          { id: '172779', nome: 'Suporte Pessoal', sub: 'Região Oeste' }
+        ]
+      }
+    ];
+
+    let selectedMun    = null;
+    let selectedFilter = null; // { id, nome }
+
+    // ── Renderiza grupos de filtro ──
+    function renderFilterGroups() {
+      const container = document.getElementById('filterGroups');
+      container.innerHTML = '';
+      grupos.forEach(g => {
+        const grpDiv = document.createElement('div');
+        grpDiv.className = 'group';
+        grpDiv.innerHTML = `<div class="group-label">${g.grupo}</div>`;
+        const btnsDiv = document.createElement('div');
+        btnsDiv.className = 'filter-btns';
+        g.itens.forEach(item => {
+          const btn = document.createElement('button');
+          const isActive = selectedFilter && selectedFilter.id === item.id;
+          btn.className = 'filter-btn' + (isActive ? ' active' : '');
+          btn.innerHTML = `
+            <span class="f-id">#${item.id}</span>
+            <span class="f-name">
+              <div>${item.nome}</div>
+              <div class="f-sub">${item.sub}</div>
+            </span>
+            <span class="f-check"></span>
+          `;
+          btn.onclick = () => selectFilter(item);
+          btnsDiv.appendChild(btn);
+        });
+        grpDiv.appendChild(btnsDiv);
+        container.appendChild(grpDiv);
+      });
+    }
+
+    // ── Renderiza municípios ──
+    function renderMunicipios(filter) {
+      const list = document.getElementById('munList');
+      list.innerHTML = '';
+      municipios
+        .filter(m => m.toLowerCase().includes((filter || '').toLowerCase()))
+        .forEach(m => {
+          const btn = document.createElement('button');
+          btn.className = 'mun-btn' + (m === selectedMun ? ' active' : '');
+          btn.textContent = m;
+          btn.onclick = () => selectMun(m);
+          list.appendChild(btn);
+        });
+    }
+
+    function selectMun(m) {
+      selectedMun = selectedMun === m ? null : m;
+      renderMunicipios(document.getElementById('munSearch').value);
+      updateAction();
+    }
+
+    function selectFilter(item) {
+      selectedFilter = (selectedFilter && selectedFilter.id === item.id) ? null : item;
+      renderFilterGroups();
+      updateAction();
+    }
+
+    function buildUrl(filterId, municipio) {
+      const needsQuotes = /[\s'áéíóúâêîôûãõàèìòùäëïöüç]/i.test(municipio);
+      const munJql = needsQuotes ? `"${municipio}"` : municipio;
+      const jql = JQL_BASE + munJql;
+      return 'https://atendimento.betha.com.br/issues/?filter=' + filterId +
+             '&jql=' + encodeURIComponent(jql);
+    }
+
+    function updateAction() {
+      const info = document.getElementById('selectedInfo');
+      const btn  = document.getElementById('openBtn');
+
+      if (!selectedMun || !selectedFilter) {
+        info.innerHTML = '<span class="placeholder-msg">Selecione município e filtro para gerar o link</span>';
+        btn.className = 'open-btn disabled';
+        btn.href = '#';
+        return;
+      }
+
+      info.innerHTML = `
+        <span class="info-chip">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#1A56C4"/></svg>
+          ${selectedMun}
+        </span>
+        <span class="info-chip">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="#1A56C4" stroke-width="2" stroke-linecap="round"/></svg>
+          ${selectedFilter.nome}
+        </span>
+      `;
+      btn.className = 'open-btn';
+      btn.href = buildUrl(selectedFilter.id, selectedMun);
+    }
+
+    document.getElementById('munSearch').addEventListener('input', e => renderMunicipios(e.target.value));
+
+    renderMunicipios();
+    renderFilterGroups();
+    updateAction();
+  </script>
+
+</body>
+</html>
